@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Capucine · Menú de encargos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Kreon:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg:rgba(28,25,23,.96); --card:rgba(255,255,255,.15); --text:#FFFFFF; --muted:rgba(255,255,255,.85); --border:rgba(255,255,255,.3);
+    --accent:#C87D55; --accent-text:#FFFFFF; --soft:rgba(255,255,255,.2);
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg:rgba(28,25,23,.96); --card:rgba(255,255,255,.15); --text:#FFFFFF; --muted:rgba(255,255,255,.85); --border:rgba(255,255,255,.3);
+      --accent:#C87D55; --accent-text:#FFFFFF; --soft:rgba(255,255,255,.2);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg:rgba(28,25,23,.96); --card:rgba(255,255,255,.15); --text:#FFFFFF; --muted:rgba(255,255,255,.85); --border:rgba(255,255,255,.3);
+    --accent:#C87D55; --accent-text:#FFFFFF; --soft:rgba(255,255,255,.2);
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); scroll-behavior: smooth; }
+  body { color: var(--text); font-family: 'Barlow', system-ui, sans-serif; }
+  .font-title { font-family: 'Kreon', Georgia, serif; }
+  .card { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3); border-radius: 1rem; overflow: hidden; box-shadow: 0 10px 24px rgba(0,0,0,.18); transition: background-color .2s ease; }
+  .card:hover { background: rgba(255,255,255,.2); }
+  .muted { color: var(--muted); }
+  .btn-accent { background: var(--accent); color: var(--accent-text); box-shadow: 0 8px 20px rgba(0,0,0,.2); transition: background-color .2s ease; }
+  .btn-accent:hover { background: #b56d47; }
+  .chip { border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.15); color: #fff; transition: background-color .2s ease; }
+  .chip:hover { background: rgba(255,255,255,.25); }
+  .chip.active { background: #C87D55; color: #fff; border-color: #C87D55; box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+  .field { width: 100%; background: rgba(255,255,255,.1); border: 1px solid var(--border); color: var(--text); border-radius: .75rem; padding: .65rem .85rem; font-size: 16px; }
+  .field:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .qty-btn { width: 2.25rem; height: 2.25rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.2); color: #fff; font-weight: 700; transition: background-color .2s ease; }
+  .qty-btn:hover:not(:disabled) { background: rgba(255,255,255,.3); }
+  .qty-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .brand-title { color: #fff; font-size: clamp(3.5rem, 9vw, 5.5rem); line-height: 1; text-shadow: 0 3px 10px rgba(0,0,0,.35); }
+  .brand-mark { width: 7rem; height: 7rem; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; background: rgba(255,255,255,.15); }
+  .fab-wrap { position: fixed; left: 0; right: 0; bottom: 0; padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px)); pointer-events: none; z-index: 20; }
+  .fab-wrap > button { pointer-events: auto; }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 30; display: none; align-items: flex-end; justify-content: center; }
+  .overlay.open { display: flex; }
+  .sheet { background: rgba(41,37,36,.98); color: #fff; width: 100%; max-width: 32rem; max-height: 92vh; overflow-y: auto; border-radius: 1.5rem 1.5rem 0 0; padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px)); }
+  @media (min-width: 640px) { .overlay { align-items: center; } .sheet { border-radius: 1.5rem; } }
+</style>
+</head>
+<body class="min-h-screen bg-fixed bg-cover bg-center text-white" style="background-image:url('img/fondopag.jpg')">
+<div aria-hidden="true" class="fixed inset-0 z-0 bg-amber-950/35 backdrop-blur-[2px]"></div>
+<div class="relative z-10 max-w-6xl mx-auto my-8 p-6 md:p-10 rounded-3xl bg-stone-900/40 backdrop-blur-xl border border-white/25 shadow-2xl">
+
+<!-- HEADER -->
+<header class="px-2 pt-2 pb-6 text-center">
+  <div class="brand-mark relative mx-auto mb-4 overflow-hidden">
+    <img src="img/capucinelogo.jfif" alt="Imagen de Capucine" class="w-full h-full object-cover" onerror="this.hidden=true; this.nextElementSibling.hidden=false">
+      </div>
+  <h1 class="font-title brand-title font-bold">CAPUCINE</h1>
+  <p class="muted text-sm mt-2">Cocina artesanal por encargo · Pedidos con 24 hs de anticipación</p>
+  <div class="flex flex-wrap justify-center gap-2 mt-5">
+    <button id="btn-menu" class="btn-accent px-6 py-2.5 rounded-full text-sm font-semibold">Ver menú</button>
+  </div>
+</header>
+
+<main id="menu" class="px-0 pb-4">
+  <!-- FILTROS -->
+  <div id="filtros" class="flex gap-2 justify-center mb-6">
+    <button class="chip active px-5 py-2 rounded-full text-sm font-semibold bg-[#C87D55] text-white shadow-md" data-filtro="todos">Todos</button>
+    <button class="chip px-5 py-2 rounded-full text-sm font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20" data-filtro="dulce">Dulce</button>
+    <button class="chip px-5 py-2 rounded-full text-sm font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20" data-filtro="salado">Salado</button>
+  </div>
+  <!-- PRODUCTOS -->
+  <div id="grid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+</main>
+</div>
+
+<footer class="relative z-10 px-5 pt-8 pb-36 text-center border-t border-white/25">
+  <p class="font-title text-2xl font-bold">¿Te tentaste?</p>
+  <p class="muted mt-2">Consultas y pedidos por WhatsApp · Cocina artesanal por encargo</p>
+  <a id="contacto-directo" href="#" target="_blank" rel="noopener" class="btn-accent inline-flex mt-5 px-6 py-3 rounded-full font-semibold">Escribime por WhatsApp</a>
+</footer>
+
+<!-- BOTÓN FLOTANTE -->
+<div class="fab-wrap">
+  <button id="fab" class="btn-accent hidden w-full max-w-3xl mx-auto items-center justify-between px-5 py-3.5 rounded-xl shadow-lg font-semibold hover:bg-[#b56d47] text-white">
+    <span id="fab-items"></span><span id="fab-total"></span>
+  </button>
+</div>
+
+<!-- MODAL -->
+<div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="sheet">
+    <div class="flex items-center justify-between mb-3">
+      <h2 id="modal-title" class="font-title text-2xl font-bold">Tu pedido</h2>
+      <div class="flex items-center gap-2">
+        <button id="vaciar" class="text-sm muted px-2 py-1" type="button">Vaciar pedido</button>
+        <button id="cerrar" class="muted text-2xl leading-none px-2" aria-label="Cerrar">×</button>
+      </div>
+    </div>
+    <ul id="resumen" class="text-sm divide-y" style="border-color:var(--border)"></ul>
+    <div class="flex justify-between font-bold text-lg mt-3 mb-5"><span>Total</span><span id="resumen-total"></span></div>
+
+    <div class="space-y-3">
+      <div><label class="text-sm font-semibold block mb-1" for="f-nombre">Nombre</label>
+        <input id="f-nombre" class="field" type="text" autocomplete="name"></div>
+      <div><label class="text-sm font-semibold block mb-1" for="f-fecha">Fecha deseada de entrega</label>
+        <input id="f-fecha" class="field" type="date"></div>
+      <fieldset>
+        <legend class="text-sm font-semibold mb-1">¿Cómo lo recibís?</legend>
+        <div class="flex gap-2">
+          <label class="chip flex-1 text-center rounded-xl py-2 text-sm cursor-pointer"><input type="radio" name="entrega" value="Retiro" checked class="mr-1">Retiro</label>
+          <label class="chip flex-1 text-center rounded-xl py-2 text-sm cursor-pointer"><input type="radio" name="entrega" value="Envío" class="mr-1">Envío</label>
+        </div>
+      </fieldset>
+      <div id="wrap-dir" class="hidden"><label class="text-sm font-semibold block mb-1" for="f-dir">Dirección de envío</label>
+        <input id="f-dir" class="field" type="text" autocomplete="street-address"></div>
+      <div><label class="text-sm font-semibold block mb-1" for="f-obs">Observaciones <span class="muted font-normal">(opcional)</span></label>
+        <textarea id="f-obs" rows="2" class="field"></textarea></div>
+    </div>
+    <p id="error" class="text-sm mt-3 hidden" style="color:#C2410C"></p>
+    <button id="confirmar" class="btn-accent w-full mt-5 py-3.5 rounded-2xl font-semibold">Enviar pedido por WhatsApp</button>
+  </div>
+</div>
+
+<script>
+/* ============ CONFIGURACIÓN ============ */
+// Reemplazá por tu número con código de país, sin + ni espacios (ej. Argentina: 5491112345678)
+const WHATSAPP_NUMBER = "5491121555672";
+
+/* ============ PRODUCTOS ============ */
+// `imagen`: URL o ruta de tu foto. Si queda vacía se muestra una ilustración de reemplazo.
+const productos = [
+  { id: 1, nombre: "Budin de limon y arandanos XL", categoria: "dulce", descripcion: "Budin húmedo de limon con arandanos frescos, glaseado de limon.", rinde: "Rinde 12 porciones", precio: 8000, imagen: "img/budinarandanos.jfif" },
+  { id: 2, nombre: "Alfajores de maicena (6 unidades)", categoria: "dulce", descripcion: "Tapas que se deshacen, dulce de leche y coco rallado.", rinde: "2 o 3 porciones", precio: 4000, imagen: "img/alfajores.jpg" },
+  { id: 3, nombre: "Alfajores de maicena (12 unidades)", categoria: "dulce", descripcion: "Tapas que se deshacen, dulce de leche y coco rallado..", rinde: "Rinde 12 porciones", precio: 9000, imagen: "img/alfajores12.jfif" },
+  { id: 4, nombre: "Budin de chocolate XL", categoria: "dulce", descripcion: "Intenso, super humedo.", rinde: "12 porciones", precio: 8000, imagen: "img/budinchoco.jfif" },
+  { id: 5, nombre: "Empanadas de carne al horno(docena)", categoria: "salado", descripcion: "Carne picada premium, cebolla de verdeo, papas o arvejas, pimienta.", rinde: "12 unidades", precio: 17000, imagen: "img/empanadas.jfif" },
+  { id: 6, nombre: "Pastafrola de batata o membrillo", categoria: "dulce", descripcion: "Pastafrola artesanal con masa tierna y suave, rellena con dulce de batata o membrillo.", rinde: "Rinde 10 porciones", precio: 15000, imagen: "img/pastafrolabatata.jpeg" },
+  { id: 7, nombre: "Pizzetas de muzzarella (x6)", categoria: "salado", descripcion: "Vienen listas para hornear", rinde: "6 unidades", precio: 5000, imagen: "img/pizzetas6.jfif" },
+  { id: 8, nombre: "Pizzetas de muzzarella (x12)", categoria: "salado", descripcion: "Vienen listas para hornear, ideales para picada o cumpleaños.", rinde: "12 unidades", precio: 9000, imagen: "img/pizzetas12.jpeg" },
+  { id: 9, nombre: "Tarta de ricota", categoria: "dulce", descripcion: "Tarta artesanal de masa tierna y suave con un relleno cremoso y delicado de ricota.", rinde: "10 porciones", precio: 16000, imagen: "img/tartaricota.jpeg" },
+  { id: 10, nombre: "Budin de naranja, limon o vainilla XL", categoria: "dulce", descripcion: "Budin húmedo con sabor a naranja, limon o vainilla.", rinde: "Rinde 12 porciones", precio: 8000, imagen: "img/budinXL.jpeg" },
+  { id: 11, nombre: "Pre-Pizzetas con salsa (x12)", categoria: "salado", descripcion: "Pre pizzetas con salsa de tomate", rinde: "Rinde 4 porciones", precio: 4000, imagen: "img/prepizzetas.jfif" },
+  { id: 12, nombre: "Budines chicos a elegir", categoria: "dulce", descripcion: "Budines de 250grs de limon, naranja, banana, coco, vainilla,etc", rinde: "Rinde 4 porciones", precio: 4000, imagen: "img/budineschicos.jpeg" }
+];
+
+/* ============ ESTADO ============ */
+const carrito = {};      // { idProducto: cantidad }
+let filtroActual = "todos";
+
+const $ = (s) => document.querySelector(s);
+const peso = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
+
+/* Ilustración de reemplazo cuando no hay foto */
+function placeholder(p) {
+  const emoji = p.categoria === "dulce" ? "🍰" : "🥟";
+  const c = p.categoria === "dulce" ? ["#F6D8C3", "#EBB69A"] : ["#F3E3B5", "#E2C27A"];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs><rect width="400" height="260" fill="url(#g)"/><text x="200" y="150" font-size="90" text-anchor="middle">${emoji}</text></svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+
+/* ============ RENDER ============ */
+function renderProductos() {
+  const lista = productos.filter(p => filtroActual === "todos" || p.categoria === filtroActual);
+  $("#grid").innerHTML = lista.map(p => {
+    const qty = carrito[p.id] || 0;
+    return `
+    <article class="card flex flex-col">
+      <div class="relative">
+        <img src="${p.imagen || placeholder(p)}" alt="${p.nombre}" loading="lazy" class="h-56 sm:h-64 w-full object-cover">
+      </div>
+      <div class="p-4 flex flex-col flex-1">
+        <h3 class="font-title text-lg font-semibold leading-snug">${p.nombre}</h3>
+        <p class="muted text-sm mt-1 flex-1">${p.descripcion}</p>
+        <p class="text-xs font-semibold mt-3 text-amber-200">${p.rinde}</p>
+        <div class="flex items-center justify-between mt-3">
+          <span class="text-lg font-bold">${peso.format(p.precio)}</span>
+          <div class="flex items-center gap-2">
+            <button class="qty-btn" data-accion="menos" data-id="${p.id}" ${qty === 0 ? "disabled" : ""} aria-label="Quitar uno">−</button>
+            <span class="w-5 text-center font-semibold">${qty}</span>
+            <button class="qty-btn" data-accion="mas" data-id="${p.id}" aria-label="Agregar uno">+</button>
+          </div>
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+function totales() {
+  let items = 0, total = 0;
+  for (const p of productos) {
+    const q = carrito[p.id] || 0;
+    items += q; total += q * p.precio;
+  }
+  return { items, total };
+}
+
+function actualizarFab() {
+  const { items, total } = totales();
+  const fab = $("#fab");
+  fab.classList.toggle("hidden", items === 0);
+  fab.classList.toggle("flex", items > 0);
+  $("#fab-items").textContent = `🛒 ${items} ${items === 1 ? "ítem" : "ítems"} · Ver pedido`;
+  $("#fab-total").textContent = peso.format(total);
+}
+
+function renderResumen() {
+  $("#resumen").innerHTML = productos.filter(p => carrito[p.id]).map(p => `
+    <li class="flex items-center gap-3 py-2">
+      <button class="qty-btn shrink-0" data-eliminar="${p.id}" type="button" aria-label="Eliminar ${p.nombre}">×</button>
+      <span class="flex-1">${carrito[p.id]} × ${p.nombre}</span>
+      <span class="font-semibold whitespace-nowrap">${peso.format(carrito[p.id] * p.precio)}</span>
+    </li>
+  `).join("");
+  $("#resumen-total").textContent = peso.format(totales().total);
+  $("#vaciar").hidden = totales().items === 0;
+}
+
+/* ============ EVENTOS ============ */
+$("#btn-menu").addEventListener("click", () => $("#menu").scrollIntoView({ behavior: "smooth" }));
+
+$("#filtros").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-filtro]");
+  if (!b) return;
+  filtroActual = b.dataset.filtro;
+  document.querySelectorAll("[data-filtro]").forEach(x => x.classList.toggle("active", x === b));
+  renderProductos();
+});
+
+$("#grid").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-accion]");
+  if (!b || b.disabled) return;
+  const id = Number(b.dataset.id);
+  const actual = carrito[id] || 0;
+  if (b.dataset.accion === "mas") carrito[id] = actual + 1;
+  else if (actual > 0) carrito[id] = actual - 1;
+  if (!carrito[id]) delete carrito[id];
+  renderProductos();
+  actualizarFab();
+});
+
+$("#resumen").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-eliminar]");
+  if (!b) return;
+  delete carrito[Number(b.dataset.eliminar)];
+  renderProductos();
+  actualizarFab();
+  if (totales().items === 0) {
+    cerrarModal();
+  } else {
+    renderResumen();
+  }
+});
+
+$("#vaciar").addEventListener("click", () => {
+  Object.keys(carrito).forEach(id => delete carrito[id]);
+  renderProductos();
+  actualizarFab();
+  cerrarModal();
+});
+
+/* Modal */
+function abrirModal() {
+  renderResumen();
+  const hoy = new Date(); hoy.setDate(hoy.getDate() + 2); // 48 hs de anticipación
+  $("#f-fecha").min = hoy.toISOString().slice(0, 10);
+  $("#error").classList.add("hidden");
+  $("#overlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function cerrarModal() {
+  $("#overlay").classList.remove("open");
+  document.body.style.overflow = "";
+}
+$("#fab").addEventListener("click", abrirModal);
+$("#cerrar").addEventListener("click", cerrarModal);
+$("#overlay").addEventListener("click", (e) => { if (e.target.id === "overlay") cerrarModal(); });
+
+document.querySelectorAll('input[name="entrega"]').forEach(r =>
+  r.addEventListener("change", () => $("#wrap-dir").classList.toggle("hidden", r.value !== "Envío" || !r.checked))
+);
+
+/* Generar mensaje y abrir WhatsApp */
+function formatearFecha(iso) {
+  const [y, m, d] = iso.split("-");
+  return `${d}/${m}/${y}`;
+}
+
+$("#confirmar").addEventListener("click", () => {
+  const nombre = $("#f-nombre").value.trim();
+  const fecha = $("#f-fecha").value;
+  const entrega = document.querySelector('input[name="entrega"]:checked').value;
+  const dir = $("#f-dir").value.trim();
+  const obs = $("#f-obs").value.trim();
+
+  let error = "";
+  if (!nombre) error = "Ingresá tu nombre.";
+  else if (!fecha) error = "Elegí la fecha deseada de entrega.";
+  else if (entrega === "Envío" && !dir) error = "Ingresá la dirección de envío.";
+  if (error) { const el = $("#error"); el.textContent = error; el.classList.remove("hidden"); return; }
+
+  const lineas = productos.filter(p => carrito[p.id]).map(p =>
+    `• ${carrito[p.id]} x ${p.nombre} — ${peso.format(carrito[p.id] * p.precio)}`
+  );
+
+  const mensaje = [
+    "¡Hola! Quiero hacer el siguiente encargo:",
+    "",
+    "*PEDIDO*",
+    ...lineas,
+    "",
+    `*TOTAL: ${peso.format(totales().total)}*`,
+    "",
+    "*DATOS DEL CLIENTE*",
+    `Nombre: ${nombre}`,
+    `Fecha de entrega: ${formatearFecha(fecha)}`,
+    `Modalidad: ${entrega}`,
+    ...(entrega === "Envío" ? [`Dirección: ${dir}`] : []),
+    ...(obs ? [`Observaciones: ${obs}`] : [])
+  ].join("\n");
+
+  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(mensaje)}`;
+  window.open(url, "_blank", "noopener");
+});
+
+/* Inicio */
+$("#contacto-directo").href = `https://wa.me/${WHATSAPP_NUMBER}`;
+renderProductos();
+actualizarFab();
+</script>
+</body>
+</html>
